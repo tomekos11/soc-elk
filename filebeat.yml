@@ -1,0 +1,19 @@
+filebeat.inputs:
+- type: mqtt
+  hosts: ["tcp://mosquitto:1883"]
+  topics: ["telemetry/drones/#"]
+
+processors:
+  - decode_json_fields:
+      fields: ["message"]
+      target: "" # Rozpakowuje JSON bezpośrednio do głównych pól
+      overwrite_keys: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "uav-telemetry-%{+yyyy.MM.dd}"
+
+# Wyłączamy standardowe zarządzanie indeksami, żeby użył naszego wzorca z nazwą
+setup.ilm.enabled: false
+setup.template.name: "uav-telemetry"
+setup.template.pattern: "uav-telemetry-*"
